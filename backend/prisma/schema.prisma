@@ -1,0 +1,82 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum CompanyType {
+  FEEDER
+  LINE_AGENT
+}
+
+enum BookingStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+model Company {
+  id      Int         @id @default(autoincrement())
+  name    String
+  type    CompanyType
+  users   User[]
+  vessels Vessel[]
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String    @unique
+  password  String
+  companyId Int
+  company   Company   @relation(fields: [companyId], references: [id])
+  bookings  Booking[]
+}
+
+model Vessel {
+  id        Int      @id @default(autoincrement())
+  name      String
+  companyId Int
+  company   Company  @relation(fields: [companyId], references: [id])
+  voyages   Voyage[]
+}
+
+model Voyage {
+  id                     Int        @id @default(autoincrement())
+  voyageNumber           String     @unique
+  origin                 String
+  destination            String
+  estimatedTimeOfArrival DateTime
+  departureDate          DateTime
+  slotOffer              SlotOffer?
+  vesselId               Int
+  vessel                 Vessel     @relation(fields: [vesselId], references: [id])
+}
+
+model SlotOffer {
+  id             Int       @id @default(autoincrement())
+  totalSlots     Int
+  availableSlots Int
+  pricePerSlot   Int
+  voyageId       Int       @unique
+  voyage         Voyage    @relation(fields: [voyageId], references: [id])
+  bookings       Booking[]
+}
+
+model Booking {
+  id       Int           @id @default(autoincrement())
+  quantity Int
+  status   BookingStatus @default(PENDING)
+  offerId  Int
+  userId   Int
+  offer    SlotOffer     @relation(fields: [offerId], references: [id])
+  user     User          @relation(fields: [userId], references: [id])
+}

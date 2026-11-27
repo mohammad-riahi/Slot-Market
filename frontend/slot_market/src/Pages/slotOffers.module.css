@@ -1,0 +1,142 @@
+.offers {
+  min-height: 100vh;
+  background-color: #f5f7fb;
+}
+
+.mainContent {
+  margin-left: 240px;
+  padding: 30px;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+.container {
+  background: #ffffff;
+  padding: 24px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.tableHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.tableHeader h2 {
+  font-size: 18px;
+  color: #172338;
+  margin: 0;
+}
+
+.tableHeader button {
+  background: #ff6e42;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.tableHeader button:hover {
+  background: #e85b32;
+}
+
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+.tableWrapper table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tableWrapper th {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 14px 12px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.tableWrapper td {
+  color: #334155;
+  font-size: 13px;
+  padding: 16px 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+formContainer {
+  padding: 20px;
+  margin-bottom: 24px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.formContainer form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.formGroup label {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.formGroup input,
+.formGroup select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 13px;
+  outline: none;
+}
+
+.formGroup input:focus,
+.formGroup select:focus {
+  border-color: #ff6e42;
+}
+
+.formActions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.formActions button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.formActions button[type="submit"] {
+  background: #ff6e42;
+  color: #ffffff;
+}
+
+.formActions button[type="button"] {
+  background: #e2e8f0;
+  color: #334155;
+}

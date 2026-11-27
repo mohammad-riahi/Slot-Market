@@ -1,0 +1,11 @@
+.dashboard {
+  min-height: 100vh;
+  background-color: #f5f7fb;
+}
+
+.mainContent {
+  margin-left: 240px;
+  padding: 30px;
+  min-height: 100vh;
+  box-sizing: border-box;
+}

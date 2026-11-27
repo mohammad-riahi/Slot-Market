@@ -1,0 +1,160 @@
+.offers {
+  min-height: 100vh;
+  background-color: #f5f7fb;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.mainContent {
+  margin-left: 240px;
+  padding: 30px;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+.container {
+  background: #ffffff;
+  padding: 24px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.tableHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.tableHeader h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.tableWrapper table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.tableWrapper th,
+.tableWrapper td {
+  padding: 14px;
+  border-bottom: 1px solid #e5e7eb;
+  white-space: nowrap;
+}
+
+.tableWrapper th {
+  color: #6b7280;
+  font-size: 13px;
+  font-weight: 600;
+  background-color: #f9fafb;
+}
+
+.tableWrapper td {
+  color: #374151;
+  font-size: 14px;
+}
+
+.tableWrapper tbody tr:hover {
+  background-color: #f9fafb;
+}
+
+.tableWrapper tbody tr:last-child td {
+  border-bottom: none;
+}
+.reqButton {
+  border: none;
+  border-radius: 20px;
+  padding: 5px 10px;
+  background: #293f64;
+  color: #f5f7fb;
+  cursor: pointer;
+}
+
+.reqButton:hover {
+  background-color: #4265a0;
+}
+.bookingForm {
+  background: #ffffff;
+  padding: 24px;
+  margin-top: 24px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  max-width: 500px;
+}
+
+.bookingForm h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 20px;
+}
+
+.bookingForm p {
+  font-size: 14px;
+  color: #4b5563;
+  margin-bottom: 12px;
+}
+
+.bookingForm label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 8px;
+}
+
+.bookingForm input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+  margin-bottom: 20px;
+}
+
+.bookingForm input:focus {
+  border-color: #ff6e42;
+}
+
+.formActions {
+  display: flex;
+  gap: 10px;
+}
+
+.submitButton,
+.cancelButton {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  margin-left: 10px;
+}
+
+.submitButton {
+  background: #ff6e42;
+  color: #ffffff;
+}
+
+.submitButton:hover {
+  background: #e85d35;
+}
+
+.cancelButton {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.cancelButton:hover {
+  background: #e5e7eb;
+}

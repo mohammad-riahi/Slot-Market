@@ -1,0 +1,34 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+backend/.env
+
+# Dependencies
+node_modules/
+
+# Build files
+dist/
+
+# Database backup
+*.dump
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+
+# AI editor files
+backend/.agents/
+backend/.claude/
+backend/.windsurf/
+
+# Temporary files
+backend/test-db.js
+
+# Postman files
+backend/.postman/
+backend/postman/
