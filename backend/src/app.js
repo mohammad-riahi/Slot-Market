@@ -3,7 +3,15 @@ const express = require("express");
 const cors = require("cors");
 const app = express();
 
-app.use(cors({ origin: ["http://localhost:5173", "http://localhost"] }));
+app.use(
+  cors({
+    origin: [
+      "http://localhost:5173",
+      "http://localhost",
+      "https://slot-market-1.onrender.com",
+    ],
+  }),
+);
 
 // connecting voage routs to app file
 const voyageRoutes = require("./routes/voyage.routes");
