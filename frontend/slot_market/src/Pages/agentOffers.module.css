@@ -158,3 +158,51 @@
 .cancelButton:hover {
   background: #e5e7eb;
 }
+@media (max-width: 768px) {
+  .mainContent {
+    margin-left: 0;
+    padding: 85px 15px 20px;
+  }
+
+  .container {
+    padding: 16px;
+  }
+
+  .tableWrapper table {
+    min-width: 850px;
+  }
+
+  .tableWrapper th,
+  .tableWrapper td {
+    padding: 12px 10px;
+    font-size: 12px;
+  }
+
+  .bookingForm {
+    width: 100%;
+    max-width: 100%;
+    padding: 18px;
+    box-sizing: border-box;
+  }
+
+  .submitButton,
+  .cancelButton {
+    padding: 10px 14px;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .mainContent {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .container {
+    padding: 12px;
+  }
+
+  .bookingForm {
+    padding: 14px;
+  }
+}

@@ -137,3 +137,65 @@
   background: #e2e8f0;
   color: #334155;
 }
+
+@media (max-width: 768px) {
+  .mainContent {
+    margin-left: 0;
+    padding: 85px 15px 20px;
+  }
+
+  .container {
+    padding: 16px;
+  }
+
+  .tableHeader {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .tableHeader h2 {
+    font-size: 16px;
+  }
+
+  .tableHeader button {
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+
+  .tableWrapper table {
+    min-width: 650px;
+  }
+
+  .tableWrapper th,
+  .tableWrapper td {
+    padding: 12px 10px;
+    font-size: 12px;
+  }
+
+  .formContainer {
+    padding: 14px;
+  }
+
+  .formActions {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 380px) {
+  .mainContent {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .container {
+    padding: 12px;
+  }
+
+  .tableHeader {
+    align-items: flex-start;
+  }
+
+  .formActions button {
+    flex: 1;
+  }
+}

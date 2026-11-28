@@ -110,3 +110,40 @@
   background-color: #e5e7eb;
   color: #4b5563;
 }
+@media (max-width: 768px) {
+  .mainContent {
+    margin-left: 0;
+    padding: 85px 15px 20px;
+  }
+
+  .statsContainer {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .statCard {
+    padding: 18px;
+  }
+
+  .statCard p {
+    font-size: 24px;
+  }
+
+  .container {
+    padding: 16px;
+  }
+
+  .tableHeader h2 {
+    font-size: 16px;
+  }
+
+  .tableWrapper table {
+    min-width: 600px;
+  }
+
+  .tableWrapper th,
+  .tableWrapper td {
+    padding: 12px 10px;
+    font-size: 12px;
+  }
+}

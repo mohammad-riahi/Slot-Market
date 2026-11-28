@@ -9,3 +9,9 @@
   min-height: 100vh;
   box-sizing: border-box;
 }
+@media (max-width: 768px) {
+  .mainContent {
+    margin-left: 0;
+    padding: 85px 15px 20px;
+  }
+}

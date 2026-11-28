@@ -104,3 +104,87 @@
   border-color: #dc4c4c;
   color: #ffffff;
 }
+.menuToggle {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    width: 100%;
+    height: 65px;
+    padding: 0 20px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 1000;
+  }
+
+  .logo {
+    height: 65px;
+    padding-left: 0;
+  }
+
+  .menuToggle {
+    display: block;
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-size: 26px;
+    cursor: pointer;
+  }
+
+  .navmenu {
+    display: none;
+    position: absolute;
+    top: 65px;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    padding: 15px;
+    box-sizing: border-box;
+    background: #172338;
+  }
+
+  .open .navmenu {
+    display: block;
+  }
+
+  .navmenu ul {
+    gap: 5px;
+  }
+
+  .usersection {
+    display: none;
+  }
+
+  .open {
+    height: auto;
+    min-height: 65px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .open .logo {
+    align-self: flex-start;
+  }
+
+  .open .menuToggle {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+  }
+
+  .open .navmenu {
+    position: static;
+    display: block;
+    width: 100%;
+    padding: 15px 0;
+  }
+
+  .open .usersection {
+    position: static;
+    display: flex;
+    width: 100%;
+    margin-top: 0;
+  }
+}

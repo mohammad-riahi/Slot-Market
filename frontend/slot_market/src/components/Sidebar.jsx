@@ -1,11 +1,13 @@
 import styles from "./Sidebar.module.css";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useState } from "react";
 
 function Sidebar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const basePath = user?.role === "FEEDER" ? "/feeder" : "/agent";
 
@@ -15,15 +17,24 @@ function Sidebar() {
   };
 
   return (
-    <aside className={styles.sidebar}>
+    <aside className={`${styles.sidebar} ${isMenuOpen ? styles.open : ""}`}>
       <div className={styles.logo}>SlotMarket</div>
+      <button
+        className={styles.menuToggle}
+        onClick={() => setIsMenuOpen(!isMenuOpen)}
+      >
+        ☰
+      </button>
       <nav className={styles.navmenu}>
         <ul>
           <li
             className={`${styles.menuItem} ${
               location.pathname === basePath ? styles.active : ""
             }`}
-            onClick={() => navigate(basePath)}
+            onClick={() => {
+              navigate(basePath);
+              setIsMenuOpen(false);
+            }}
           >
             Overview
           </li>
@@ -32,7 +43,9 @@ function Sidebar() {
               className={`${styles.menuItem} ${
                 location.pathname === "/feeder/voyages" ? styles.active : ""
               }`}
-              onClick={() => navigate("/feeder/voyages")}
+              onClick={() => {
+                (navigate("/feeder/voyages"), setIsMenuOpen(false));
+              }}
             >
               Voyages
             </li>
@@ -41,7 +54,10 @@ function Sidebar() {
             className={`${styles.menuItem} ${
               location.pathname === `${basePath}/offers` ? styles.active : ""
             }`}
-            onClick={() => navigate(`${basePath}/offers`)}
+            onClick={() => {
+              navigate(`${basePath}/offers`);
+              setIsMenuOpen(false);
+            }}
           >
             Slot offer
           </li>
@@ -49,7 +65,10 @@ function Sidebar() {
             className={`${styles.menuItem} ${
               location.pathname === `${basePath}/bookings` ? styles.active : ""
             }`}
-            onClick={() => navigate(`${basePath}/bookings`)}
+            onClick={() => {
+              navigate(`${basePath}/bookings`);
+              setIsMenuOpen(false);
+            }}
           >
             Bookings
           </li>
