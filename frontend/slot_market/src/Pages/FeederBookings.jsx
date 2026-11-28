@@ -123,9 +123,9 @@ function FeederBookings() {
                       </td>
                       <td>
                         {booking.status === "PENDING" && (
-                          <>
+                          <div className={styles.actions}>
                             <button
-                              className={styles.actions}
+                              className={styles.approveButton}
                               onClick={() => approveHandler(booking.id)}
                             >
                               Approve
@@ -136,7 +136,7 @@ function FeederBookings() {
                             >
                               Reject
                             </button>
-                          </>
+                          </div>
                         )}
                       </td>
                     </tr>
