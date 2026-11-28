@@ -10,6 +10,7 @@ app.use(
       "http://localhost",
       "https://slot-market-1.onrender.com",
       "https://slot-market.vercel.app",
+      "https://slot-market-g1nizgfwl-mohammad-riahi.vercel.app",
     ],
   }),
 );
