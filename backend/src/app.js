@@ -9,6 +9,7 @@ app.use(
       "http://localhost:5173",
       "http://localhost",
       "https://slot-market-1.onrender.com",
+      "https://slot-market.vercel.app",
     ],
   }),
 );
