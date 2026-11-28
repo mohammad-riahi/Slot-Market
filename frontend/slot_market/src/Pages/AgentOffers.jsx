@@ -25,10 +25,6 @@ function AgentOffers() {
     fetchOffers();
   }, []);
 
-  if (loading) {
-    return <p>Loading offers...</p>;
-  }
-
   const handleBookingSubmit = async (e) => {
     e.preventDefault();
 
@@ -75,37 +71,43 @@ function AgentOffers() {
                   </tr>
                 </thead>
                 <tbody>
-                  {offers.map((offer) => (
-                    <tr key={offer.id}>
-                      <td>{offer.voyage?.voyageNumber || "N/A"}</td>
-
-                      <td>{offer.voyage?.vessel?.name || "N/A"}</td>
-
-                      <td>
-                        {offer.voyage?.origin || "N/A"} -{" "}
-                        {offer.voyage?.destination || "N/A"}
-                      </td>
-                      <td>
-                        {new Date(
-                          offer.voyage.estimatedTimeOfArrival,
-                        ).toLocaleDateString()}
-                      </td>
-
-                      <td>{offer.totalSlots}</td>
-
-                      <td>{offer.availableSlots}</td>
-
-                      <td>{offer.pricePerSlot}</td>
-                      <td>
-                        <button
-                          className={styles.reqButton}
-                          onClick={() => setSelectedOffer(offer)}
-                        >
-                          Request Slots
-                        </button>
-                      </td>
+                  {loading ? (
+                    <tr>
+                      <td colSpan="8">Loading offers...</td>
                     </tr>
-                  ))}
+                  ) : (
+                    offers.map((offer) => (
+                      <tr key={offer.id}>
+                        <td>{offer.voyage?.voyageNumber || "N/A"}</td>
+
+                        <td>{offer.voyage?.vessel?.name || "N/A"}</td>
+
+                        <td>
+                          {offer.voyage?.origin || "N/A"} -{" "}
+                          {offer.voyage?.destination || "N/A"}
+                        </td>
+                        <td>
+                          {new Date(
+                            offer.voyage.estimatedTimeOfArrival,
+                          ).toLocaleDateString()}
+                        </td>
+
+                        <td>{offer.totalSlots}</td>
+
+                        <td>{offer.availableSlots}</td>
+
+                        <td>{offer.pricePerSlot}</td>
+                        <td>
+                          <button
+                            className={styles.reqButton}
+                            onClick={() => setSelectedOffer(offer)}
+                          >
+                            Request Slots
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>

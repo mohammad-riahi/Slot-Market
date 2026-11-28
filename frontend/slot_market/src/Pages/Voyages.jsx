@@ -74,12 +74,6 @@ function Voyages() {
     }
   };
 
-  if (loading) return <p>Loading offers...</p>;
-
-  if (error) return <p>{error}</p>;
-
-  if (!Array.isArray(voyages)) return <p>Invalid offers data</p>;
-
   return (
     <div className={styles.voyages}>
       <Sidebar />
@@ -191,7 +185,19 @@ function Voyages() {
               </thead>
 
               <tbody>
-                {voyages.length === 0 ? (
+                {loading ? (
+                  <tr>
+                    <td colSpan="6">Loading voyages...</td>
+                  </tr>
+                ) : error ? (
+                  <tr>
+                    <td colSpan="6">{error}</td>
+                  </tr>
+                ) : !Array.isArray(voyages) ? (
+                  <tr>
+                    <td colSpan="6">Invalid voyages data</td>
+                  </tr>
+                ) : voyages.length === 0 ? (
                   <tr>
                     <td colSpan="6">No voyages found.</td>
                   </tr>

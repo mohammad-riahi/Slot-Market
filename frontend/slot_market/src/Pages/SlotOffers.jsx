@@ -60,12 +60,6 @@ function SlotOffers() {
     }
   };
 
-  if (loading) return <p>Loading offers...</p>;
-
-  if (error) return <p>{error}</p>;
-
-  if (!Array.isArray(offers)) return <p>Invalid offers data</p>;
-
   return (
     <div className={styles.offers}>
       <Sidebar />
@@ -145,9 +139,21 @@ function SlotOffers() {
               </thead>
 
               <tbody>
-                {offers.length === 0 ? (
+                {loading ? (
                   <tr>
-                    <td colSpan="6">No slot offers found.</td>
+                    <td colSpan="7">Loading offers...</td>
+                  </tr>
+                ) : error ? (
+                  <tr>
+                    <td colSpan="7">{error}</td>
+                  </tr>
+                ) : !Array.isArray(offers) ? (
+                  <tr>
+                    <td colSpan="7">Invalid offers data</td>
+                  </tr>
+                ) : offers.length === 0 ? (
+                  <tr>
+                    <td colSpan="7">No slot offers found.</td>
                   </tr>
                 ) : (
                   offers.map((offer) => (
