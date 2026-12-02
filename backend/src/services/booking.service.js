@@ -1,97 +1,89 @@
 const prisma = require("../config/prisma");
+const AppError = require("../utils/AppError");
 
 const getAllBookings = async (userId) => {
   const user = await prisma.user.findUnique({
-    where: {
-      id: userId,
-    },
-    include: {
-      company: true,
-    },
+    where: { id: userId },
+    include: { company: true },
   });
 
   if (!user) {
-    throw new Error("USER_NOT_FOUND");
+    throw new AppError("User not found", 404);
   }
-  if (user.company.type === "LINE_AGENT") {
-    const booking = await prisma.booking.findMany({
-      where: {
-        userId: userId,
-      },
-      include: {
-        user: {
-          select: {
-            name: true,
-            email: true,
-          },
-        },
-        offer: {
-          include: {
-            voyage: {
-              include: {
-                vessel: {
-                  select: {
-                    name: true,
-                  },
-                },
-              },
-            },
+
+  const userRoles = user.company.types;
+  const conditions = [];
+
+  if (userRoles.includes("LINE_AGENT")) {
+    conditions.push({ companyId: user.companyId });
+  }
+
+  if (userRoles.includes("FEEDER")) {
+    conditions.push({
+      offer: {
+        voyage: {
+          vessel: {
+            companyId: user.companyId,
           },
         },
       },
     });
-    return booking;
   }
 
-  if (user.company.type === "FEEDER") {
-    const booking = await prisma.booking.findMany({
-      where: {
-        offer: {
+  if (conditions.length === 0) {
+    throw new AppError("Access denied", 403);
+  }
+
+  return prisma.booking.findMany({
+    where: {
+      OR: conditions,
+    },
+    include: {
+      user: {
+        select: {
+          name: true,
+          email: true,
+        },
+      },
+      company: {
+        select: {
+          id: true,
+          name: true,
+        },
+      },
+      offer: {
+        include: {
           voyage: {
-            vessel: {
-              companyId: user.companyId,
-            },
-          },
-        },
-      },
-      include: {
-        user: {
-          select: {
-            name: true,
-            email: true,
-          },
-        },
-        offer: {
-          include: {
-            voyage: {
-              include: {
-                vessel: {
-                  select: {
-                    name: true,
-                  },
+            include: {
+              vessel: {
+                select: {
+                  name: true,
+                  companyId: true,
                 },
               },
             },
           },
         },
       },
-    });
-
-    if (user.company.type !== "FEEDER" && user.company.type !== "LINE_AGENT") {
-      throw new Error("ACCESS_DENIED");
-    }
-
-    return booking;
-  }
+    },
+  });
 };
 
 const getBookingById = async (bookingId, userId) => {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: { company: true },
+  });
+
+  if (!user) {
+    throw new AppError("User not found", 404);
+  }
+
   const booking = await prisma.booking.findUnique({
-    where: {
-      id: bookingId,
-    },
+    where: { id: bookingId },
     include: {
       user: true,
+      company: true,
       offer: {
         include: {
           voyage: {
@@ -103,66 +95,43 @@ const getBookingById = async (bookingId, userId) => {
       },
     },
   });
+
   if (!booking) {
-    throw new Error("BOOKING_NOT_FOUND");
+    throw new AppError("Booking not found", 404);
   }
 
-  const user = await prisma.user.findUnique({
-    where: {
-      id: userId,
-    },
-    include: {
-      company: true,
-    },
-  });
+  const userRoles = user.company.types;
 
-  if (!user) {
-    throw new Error("USER_NOT_FOUND");
+  const isLineAgent =
+    userRoles.includes("LINE_AGENT") && booking.companyId === user.companyId;
+
+  const isFeeder =
+    userRoles.includes("FEEDER") &&
+    user.companyId === booking.offer.voyage.vessel.companyId;
+
+  if (!isLineAgent && !isFeeder) {
+    throw new AppError("Access denied", 403);
   }
 
-  if (user.company.type === "LINE_AGENT") {
-    if (booking.userId !== userId) {
-      throw new Error("ACCESS_DENIED");
-    }
-  }
-
-  if (user.company.type === "FEEDER") {
-    if (user.companyId !== booking.offer.voyage.vessel.companyId) {
-      throw new Error("ACCESS_DENIED");
-    }
-  }
-
-  if (user.company.type !== "LINE_AGENT" && user.company.type !== "FEEDER") {
-    throw new Error("ACCESS_DENIED");
-  }
   return booking;
 };
 
 const createBooking = async ({ quantity, offerId, userId }) => {
-  // CHECK IF USER EXIST
-
   const user = await prisma.user.findUnique({
-    where: {
-      id: userId,
-    },
-    include: {
-      company: true,
-    },
+    where: { id: userId },
+    include: { company: true },
   });
 
   if (!user) {
-    throw new Error("USER_NOT_FOUND");
+    throw new AppError("User not found", 404);
   }
 
-  if (user.company.type !== "LINE_AGENT") {
-    throw new Error("ACCESS_DENIED");
+  if (!user.company.types.includes("LINE_AGENT")) {
+    throw new AppError("Access denied", 403);
   }
 
-  // finding requested offer
   const offer = await prisma.slotOffer.findUnique({
-    where: {
-      id: offerId,
-    },
+    where: { id: offerId },
     include: {
       voyage: {
         include: {
@@ -176,61 +145,50 @@ const createBooking = async ({ quantity, offerId, userId }) => {
     },
   });
 
-  // checking if the offer exists
   if (!offer) {
-    throw new Error("OFFER_NOT_EXIST");
+    throw new AppError("Offer not found", 404);
   }
 
-  // checking if the company type is feeder
-  if (offer.voyage.vessel.company.type !== "FEEDER") {
-    throw new Error("COMPANY_TYPE_ERROR");
+  if (!offer.voyage.vessel.company.types.includes("FEEDER")) {
+    throw new AppError("Invalid offer owner", 400);
   }
+
   if (!Number.isInteger(quantity) || quantity <= 0) {
-    throw new Error("INVALID_QUANTITY");
+    throw new AppError("Invalid booking quantity", 400);
   }
+
   if (quantity > offer.availableSlots) {
-    // CHECKING AVAILABLE SLOTS
-    throw new Error("INSUFFICIENT_CAPACITY");
+    throw new AppError("Not enough available slots", 400);
   }
 
-  //creating Booking
-
-  const booking = await prisma.booking.create({
+  return prisma.booking.create({
     data: {
       quantity,
       offerId,
       userId,
+      companyId: user.companyId,
       status: "PENDING",
     },
   });
-  return booking;
 };
 
-// confirming booking request and safe capacity management
-
 const approveBooking = async (bookingId, userId) => {
-  return await prisma.$transaction(async (tx) => {
+  return prisma.$transaction(async (tx) => {
     const user = await tx.user.findUnique({
-      where: {
-        id: userId,
-      },
-      include: {
-        company: true,
-      },
+      where: { id: userId },
+      include: { company: true },
     });
 
     if (!user) {
-      throw new Error("USER_NOT_FOUND");
+      throw new AppError("User not found", 404);
     }
 
-    if (user.company.type !== "FEEDER") {
-      throw new Error("ACCESS_DENIED");
+    if (!user.company.types.includes("FEEDER")) {
+      throw new AppError("Access denied", 403);
     }
 
     const booking = await tx.booking.findUnique({
-      where: {
-        id: bookingId,
-      },
+      where: { id: bookingId },
       include: {
         offer: {
           include: {
@@ -243,16 +201,17 @@ const approveBooking = async (bookingId, userId) => {
         },
       },
     });
+
     if (!booking) {
-      throw new Error("BOOKING_NOT_FOUND");
+      throw new AppError("Booking not found", 404);
     }
 
     if (user.companyId !== booking.offer.voyage.vessel.companyId) {
-      throw new Error("ACCESS_DENIED");
+      throw new AppError("Access denied", 403);
     }
 
     if (booking.status !== "PENDING") {
-      throw new Error("BOOKING_NOT_PENDING");
+      throw new AppError("Booking is not pending", 400);
     }
 
     const updateBooking = await tx.booking.updateMany({
@@ -266,10 +225,8 @@ const approveBooking = async (bookingId, userId) => {
     });
 
     if (updateBooking.count === 0) {
-      throw new Error("BOOKING_NOT_PENDING");
+      throw new AppError("Booking is not pending", 400);
     }
-
-    // lowering capacity
 
     const updatedOffer = await tx.slotOffer.updateMany({
       where: {
@@ -286,39 +243,31 @@ const approveBooking = async (bookingId, userId) => {
     });
 
     if (updatedOffer.count === 0) {
-      throw new Error("INSUFFICIENT_CAPACITY");
+      throw new AppError("Not enough available slots", 400);
     }
 
     return tx.booking.findUnique({
-      where: {
-        id: bookingId,
-      },
+      where: { id: bookingId },
     });
   });
 };
 
 const rejectBooking = async (bookingId, userId) => {
   const user = await prisma.user.findUnique({
-    where: {
-      id: userId,
-    },
-    include: {
-      company: true,
-    },
+    where: { id: userId },
+    include: { company: true },
   });
 
   if (!user) {
-    throw new Error("USER_NOT_FOUND");
+    throw new AppError("User not found", 404);
   }
 
-  if (user.company.type !== "FEEDER") {
-    throw new Error("ACCESS_DENIED");
+  if (!user.company.types.includes("FEEDER")) {
+    throw new AppError("Access denied", 403);
   }
 
   const booking = await prisma.booking.findUnique({
-    where: {
-      id: bookingId,
-    },
+    where: { id: bookingId },
     include: {
       offer: {
         include: {
@@ -333,11 +282,15 @@ const rejectBooking = async (bookingId, userId) => {
   });
 
   if (!booking) {
-    throw new Error("BOOKING_NOT_FOUND");
+    throw new AppError("Booking not found", 404);
   }
 
   if (user.companyId !== booking.offer.voyage.vessel.companyId) {
-    throw new Error("ACCESS_DENIED");
+    throw new AppError("Access denied", 403);
+  }
+
+  if (booking.status !== "PENDING") {
+    throw new AppError("Booking is not pending", 400);
   }
 
   const result = await prisma.booking.updateMany({
@@ -349,27 +302,14 @@ const rejectBooking = async (bookingId, userId) => {
       status: "REJECTED",
     },
   });
-  // when we run and click on reject button it rejects the booking but if someone else clickes to reject same booking immediately if resuslt is 0 it recheckes the booking to make sure it is not already rejected 5
+
   if (result.count === 0) {
-    const booking = await prisma.booking.findUnique({
-      where: {
-        id: bookingId,
-      },
-    });
-
-    if (!booking) {
-      throw new Error("BOOKING_NOT_FOUND");
-    }
-
-    throw new Error("BOOKING_NOT_PENDING");
+    throw new AppError("Booking is not pending", 400);
   }
 
-  const updatedBooking = await prisma.booking.findUnique({
-    where: {
-      id: bookingId,
-    },
+  return prisma.booking.findUnique({
+    where: { id: bookingId },
   });
-  return updatedBooking;
 };
 
 module.exports = {

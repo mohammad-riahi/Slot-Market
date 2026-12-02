@@ -1,10 +1,59 @@
 const prisma = require("../config/prisma");
+const AppError = require("../utils/AppError");
 
-const getAllOffers = async () => {
+const getAllOffers = async (search = "") => {
   const offers = await prisma.slotOffer.findMany({
-    include: {
+    where: search
+      ? {
+          OR: [
+            {
+              voyage: {
+                voyageNumber: {
+                  contains: search,
+                  mode: "insensitive",
+                },
+              },
+            },
+            {
+              voyage: {
+                origin: {
+                  contains: search,
+                  mode: "insensitive",
+                },
+              },
+            },
+            {
+              voyage: {
+                destination: {
+                  contains: search,
+                  mode: "insensitive",
+                },
+              },
+            },
+            {
+              voyage: {
+                vessel: {
+                  name: {
+                    contains: search,
+                    mode: "insensitive",
+                  },
+                },
+              },
+            },
+          ],
+        }
+      : undefined,
+    select: {
+      id: true,
+      totalSlots: true,
+      availableSlots: true,
+      pricePerSlot: true,
       voyage: {
-        include: {
+        select: {
+          voyageNumber: true,
+          origin: true,
+          destination: true,
+          estimatedTimeOfArrival: true,
           vessel: {
             select: {
               name: true,
@@ -14,67 +63,47 @@ const getAllOffers = async () => {
       },
     },
   });
+
   return offers;
 };
 
 const createOffer = async ({ totalSlots, pricePerSlot, voyageId }, userId) => {
-  //  Find user and company
   const user = await prisma.user.findUnique({
-    where: {
-      id: userId,
-    },
-    include: {
-      company: true,
-    },
+    where: { id: userId },
+    include: { company: true },
   });
 
   if (!user) {
-    throw new Error("USER_NOT_FOUND");
+    throw new AppError("User not found", 404);
   }
 
-  //  Check user role
-  if (user.company.type !== "FEEDER") {
-    throw new Error("ACCESS_DENIED");
+  if (!user.company.types.includes("FEEDER")) {
+    throw new AppError("Access denied", 403);
   }
 
-  //  Find voyage and its owner company
   const existingVoyage = await prisma.voyage.findUnique({
-    where: {
-      id: voyageId,
-    },
-    include: {
-      vessel: {
-        include: {
-          company: true,
-        },
-      },
-    },
+    where: { id: voyageId },
+    include: { vessel: true },
   });
 
   if (!existingVoyage) {
-    throw new Error("VOYAGE_NOT_FOUND");
+    throw new AppError("Voyage not found", 404);
   }
 
-  //  Check voyage ownership
   if (user.companyId !== existingVoyage.vessel.companyId) {
-    throw new Error("ACCESS_DENIED");
+    throw new AppError("Access denied", 403);
   }
 
-  //  Create offer
-  const newOffer = await prisma.slotOffer.create({
+  return prisma.slotOffer.create({
     data: {
       totalSlots,
       availableSlots: totalSlots,
       pricePerSlot,
       voyage: {
-        connect: {
-          id: voyageId,
-        },
+        connect: { id: voyageId },
       },
     },
   });
-
-  return newOffer;
 };
 
 module.exports = {

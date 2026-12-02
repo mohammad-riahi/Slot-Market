@@ -1,15 +1,18 @@
 const prisma = require("../config/prisma");
+const AppError = require("../utils/AppError");
 
-const getAllVoyages = async (userId) => {
+const getVoyages = async (userId, filters = {}) => {
   const user = await prisma.user.findUnique({
     where: {
       id: userId,
     },
-    select: { companyId: true },
+    select: {
+      companyId: true,
+    },
   });
 
   if (!user) {
-    throw new Error("USER_NOT_FOUND");
+    throw new AppError("User not found", 404);
   }
 
   const voyages = await prisma.voyage.findMany({
@@ -17,6 +20,7 @@ const getAllVoyages = async (userId) => {
       vessel: {
         companyId: user.companyId,
       },
+      ...filters,
     },
     include: {
       vessel: {
@@ -30,10 +34,19 @@ const getAllVoyages = async (userId) => {
   return voyages;
 };
 
-const getVoyageById = async (id) => {
-  const voyage = await prisma.voyage.findUnique({
+const getVoyageById = async (id, userId) => {
+  const voyage = await prisma.voyage.findFirst({
     where: {
-      id: id,
+      id,
+      vessel: {
+        company: {
+          users: {
+            some: {
+              id: userId,
+            },
+          },
+        },
+      },
     },
     include: {
       vessel: {
@@ -43,22 +56,12 @@ const getVoyageById = async (id) => {
       },
     },
   });
+
+  if (!voyage) {
+    throw new AppError("Voyage not found", 404);
+  }
 
   return voyage;
-};
-
-const searchVoyages = async (filters) => {
-  const voyages = await prisma.voyage.findMany({
-    where: filters,
-    include: {
-      vessel: {
-        select: {
-          name: true,
-        },
-      },
-    },
-  });
-  return voyages;
 };
 
 const createVoyage = async (data, userId) => {
@@ -72,10 +75,11 @@ const createVoyage = async (data, userId) => {
   });
 
   if (!user) {
-    throw new Error("USER_NOT_FOUND");
+    throw new AppError("User not found", 404);
   }
-  if (user.company.type !== "FEEDER") {
-    throw new Error("ACCESS_DENIED");
+
+  if (!user.company.types.includes("FEEDER")) {
+    throw new AppError("Access denied", 403);
   }
 
   const vessel = await prisma.vessel.findUnique({
@@ -85,14 +89,13 @@ const createVoyage = async (data, userId) => {
   });
 
   if (!vessel) {
-    throw new Error("VESSEL_NOT_FOUND");
+    throw new AppError("Vessel not found", 404);
   }
 
   if (user.companyId !== vessel.companyId) {
-    throw new Error("ACCESS_DENIED");
+    throw new AppError("Access denied", 403);
   }
 
-  // entering voyage in db
   const newVoyage = await prisma.voyage.create({
     data: {
       voyageNumber: data.voyageNumber,
@@ -119,8 +122,7 @@ const createVoyage = async (data, userId) => {
 };
 
 module.exports = {
-  getAllVoyages,
+  getVoyages,
   getVoyageById,
-  searchVoyages,
   createVoyage,
 };

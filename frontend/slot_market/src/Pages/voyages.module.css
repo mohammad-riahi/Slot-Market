@@ -74,6 +74,8 @@
   border-bottom: 1px solid #f1f5f9;
 }
 
+/* Create Voyage Form */
+
 .formContainer {
   padding: 20px;
   margin-bottom: 24px;
@@ -138,6 +140,58 @@
   color: #334155;
 }
 
+/* Voyage Filters */
+
+.filterContainer {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 16px;
+  margin-bottom: 20px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.filterContainer .formGroup {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.filterActions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 0;
+}
+
+.filterActions button {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.filterActions button[type="submit"] {
+  background: #ff6e42;
+  color: #ffffff;
+}
+
+.filterActions button[type="submit"]:hover {
+  background: #e85b32;
+}
+
+.filterActions button[type="button"] {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.filterActions button[type="button"]:hover {
+  background: #cbd5e1;
+}
+
 @media (max-width: 768px) {
   .mainContent {
     margin-left: 0;
@@ -178,6 +232,16 @@
 
   .formActions {
     flex-wrap: wrap;
+  }
+
+  .filterContainer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .filterActions button {
+    flex: 1;
   }
 }
 

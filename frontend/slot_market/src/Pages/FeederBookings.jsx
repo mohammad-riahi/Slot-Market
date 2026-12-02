@@ -2,35 +2,50 @@ import Sidebar from "../components/Sidebar";
 import DashboardHeader from "../components/DashboardHeader";
 import styles from "./FeederBookings.module.css";
 import { useEffect, useState } from "react";
+import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
 
 function FeederBookings() {
+  const { user } = useAuth();
+
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [actionError, setActionError] = useState("");
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [actionLoadingId, setActionLoadingId] = useState(null);
 
   useEffect(() => {
     const fetchBookings = async () => {
       try {
         const response = await api.get("/bookings");
-        setBookings(response.data.data);
+
+        const feederBookings = response.data.data.filter(
+          (booking) =>
+            booking.offer?.voyage?.vessel?.companyId === user.companyId,
+        );
+
+        setBookings(feederBookings);
       } catch (error) {
         console.error("Error fetching bookings:", error);
+
         setError(error.response?.data?.message || "Could not fetch bookings");
       } finally {
         setLoading(false);
       }
     };
 
-    fetchBookings();
-  }, []);
-  console.log(bookings);
+    if (user?.companyId) {
+      fetchBookings();
+    }
+  }, [user]);
 
   const approveHandler = async (bookingId) => {
     try {
-      const response = await api.patch(`/bookings/${bookingId}/approve`);
+      setActionError("");
+      setActionLoadingId(bookingId);
+
+      await api.patch(`/bookings/${bookingId}/approve`);
+
       setBookings((prevBookings) =>
         prevBookings.map((booking) =>
           booking.id === bookingId
@@ -40,15 +55,19 @@ function FeederBookings() {
       );
     } catch (error) {
       console.error("Error approving booking:", error);
+
       setActionError(
         error.response?.data?.message || "Could not approve booking",
       );
+    } finally {
+      setActionLoadingId(null);
     }
   };
 
   const rejectHandler = async (bookingId) => {
     try {
       setActionError("");
+      setActionLoadingId(bookingId);
 
       await api.patch(`/bookings/${bookingId}/reject`);
 
@@ -61,9 +80,12 @@ function FeederBookings() {
       );
     } catch (error) {
       console.error("Error rejecting booking:", error);
+
       setActionError(
         error.response?.data?.message || "Could not reject booking",
       );
+    } finally {
+      setActionLoadingId(null);
     }
   };
 
@@ -78,6 +100,8 @@ function FeederBookings() {
           <div className={styles.tableHeader}>
             <h2>Booking Requests</h2>
           </div>
+
+          {actionError && <p>{actionError}</p>}
 
           {loading ? (
             <p>Loading bookings...</p>
@@ -104,15 +128,21 @@ function FeederBookings() {
                 <tbody>
                   {bookings.map((booking) => (
                     <tr key={booking.id}>
-                      <td>{booking.user.name}</td>
-                      <td>{booking.user.email}</td>
-                      <td>{booking.offer.voyage.voyageNumber}</td>
-                      <td>{booking.offer.voyage.vessel.name}</td>
+                      <td>{booking.user?.name || "N/A"}</td>
+
+                      <td>{booking.user?.email || "N/A"}</td>
+
+                      <td>{booking.offer?.voyage?.voyageNumber || "N/A"}</td>
+
+                      <td>{booking.offer?.voyage?.vessel?.name || "N/A"}</td>
+
                       <td>
-                        {`${booking.offer.voyage.origin} -
-                            ${booking.offer.voyage.destination}`}
+                        {booking.offer?.voyage?.origin || "N/A"} -{" "}
+                        {booking.offer?.voyage?.destination || "N/A"}
                       </td>
+
                       <td>{booking.quantity}</td>
+
                       <td>
                         <span
                           className={`${styles.status} ${
@@ -122,20 +152,28 @@ function FeederBookings() {
                           {booking.status}
                         </span>
                       </td>
+
                       <td>
                         {booking.status === "PENDING" && (
                           <div className={styles.actions}>
                             <button
                               className={styles.approveButton}
+                              disabled={actionLoadingId !== null}
                               onClick={() => approveHandler(booking.id)}
                             >
-                              Approve
+                              {actionLoadingId === booking.id
+                                ? "Processing..."
+                                : "Approve"}
                             </button>
+
                             <button
                               className={styles.rejectButton}
+                              disabled={actionLoadingId !== null}
                               onClick={() => rejectHandler(booking.id)}
                             >
-                              Reject
+                              {actionLoadingId === booking.id
+                                ? "Processing..."
+                                : "Reject"}
                             </button>
                           </div>
                         )}

@@ -11,16 +11,16 @@ function RecentVoyages() {
     const getVoyages = async () => {
       try {
         const response = await api.get("/voyages");
-        console.log("API Response:", response.data);
-        console.log("Voyages Data:", response.data.data);
         setVoyages(response.data.data);
       } catch (error) {
         console.error("Error fetching voyages:", error);
-        setError("Failed to load voyages.");
+
+        setError(error.response?.data?.message || "Failed to load voyages.");
       } finally {
         setLoading(false);
       }
     };
+
     getVoyages();
   }, []);
 

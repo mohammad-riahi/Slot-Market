@@ -7,34 +7,56 @@ import api from "../services/api";
 function AgentOffers() {
   const [offers, setOffers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [selectedOffer, setSelectedOffer] = useState(null);
   const [quantity, setQuantity] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
-    const fetchOffers = async () => {
+    const fetchOffers = async (searchValue = "") => {
       try {
-        const response = await api.get("/offers");
+        setLoading(true);
+        setError("");
+
+        const response = await api.get("/offers", {
+          params: {
+            search: searchValue,
+          },
+        });
+
         setOffers(response.data.data);
-        console.log("offers : ", response.data.data);
       } catch (error) {
-        console.log("can not fetch error due to below error :", error);
+        setError(error.response?.data?.message || "Could not fetch offers.");
       } finally {
         setLoading(false);
       }
     };
+
     fetchOffers();
   }, []);
 
   const handleBookingSubmit = async (e) => {
     e.preventDefault();
 
+    const requestedQuantity = Number(quantity);
+
+    if (
+      !Number.isInteger(requestedQuantity) ||
+      requestedQuantity <= 0 ||
+      requestedQuantity > selectedOffer.availableSlots
+    ) {
+      alert("Please enter a valid quantity.");
+      return;
+    }
+
     try {
+      setSubmitting(true);
+
       const response = await api.post("/bookings", {
         offerId: selectedOffer.id,
-        quantity: Number(quantity),
+        quantity: requestedQuantity,
       });
-
-      console.log("Booking created:", response.data);
 
       setSelectedOffer(null);
       setQuantity("");
@@ -42,20 +64,38 @@ function AgentOffers() {
       alert("Booking request submitted successfully!");
     } catch (error) {
       console.error("Error creating booking:", error);
+
       alert(
-        error.response?.data?.message || "Could not submit booking request",
+        error.response?.data?.message || "Could not submit booking request.",
       );
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
     <div className={styles.offers}>
       <Sidebar />
+
       <main className={styles.mainContent}>
         <DashboardHeader title="Slot Offers" />
+
         <section>
           <div className={styles.container}>
             <div className={styles.tableHeader}>Available Slot Offers</div>
+            <div className={styles.searchBox}>
+              <input
+                type="text"
+                placeholder="Search by voyage, vessel, origin or destination..."
+                value={search}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setSearch(value);
+                  fetchOffers(value);
+                }}
+              />
+            </div>
+
             <div className={styles.tableWrapper}>
               <table>
                 <thead>
@@ -70,10 +110,19 @@ function AgentOffers() {
                     <th>Action</th>
                   </tr>
                 </thead>
+
                 <tbody>
                   {loading ? (
                     <tr>
                       <td colSpan="8">Loading offers...</td>
+                    </tr>
+                  ) : error ? (
+                    <tr>
+                      <td colSpan="8">{error}</td>
+                    </tr>
+                  ) : offers.length === 0 ? (
+                    <tr>
+                      <td colSpan="8">No offers found.</td>
                     </tr>
                   ) : (
                     offers.map((offer) => (
@@ -86,10 +135,13 @@ function AgentOffers() {
                           {offer.voyage?.origin || "N/A"} -{" "}
                           {offer.voyage?.destination || "N/A"}
                         </td>
+
                         <td>
-                          {new Date(
-                            offer.voyage.estimatedTimeOfArrival,
-                          ).toLocaleDateString()}
+                          {offer.voyage?.estimatedTimeOfArrival
+                            ? new Date(
+                                offer.voyage.estimatedTimeOfArrival,
+                              ).toLocaleDateString()
+                            : "N/A"}
                         </td>
 
                         <td>{offer.totalSlots}</td>
@@ -97,9 +149,11 @@ function AgentOffers() {
                         <td>{offer.availableSlots}</td>
 
                         <td>{offer.pricePerSlot}</td>
+
                         <td>
                           <button
                             className={styles.reqButton}
+                            disabled={offer.availableSlots <= 0}
                             onClick={() => setSelectedOffer(offer)}
                           >
                             Request Slots
@@ -124,6 +178,7 @@ function AgentOffers() {
                 <p>Available Slots: {selectedOffer.availableSlots}</p>
 
                 <label>Quantity</label>
+
                 <input
                   type="number"
                   min="1"
@@ -133,13 +188,18 @@ function AgentOffers() {
                   required
                 />
 
-                <button className={styles.submitButton} type="submit">
-                  Submit Request
+                <button
+                  className={styles.submitButton}
+                  type="submit"
+                  disabled={submitting}
+                >
+                  {submitting ? "Submitting..." : "Submit Request"}
                 </button>
 
                 <button
                   className={styles.cancelButton}
                   type="button"
+                  disabled={submitting}
                   onClick={() => {
                     setSelectedOffer(null);
                     setQuantity("");

@@ -1,7 +1,17 @@
 const express = require("express");
-
 const cors = require("cors");
 const app = express();
+
+const authRoutes = require("./routes/auth.routes");
+const vesselRoutes = require("./routes/vessel.routes");
+const voyageRoutes = require("./routes/voyage.routes");
+const offerRoutes = require("./routes/offer.routes");
+const bookingRoutes = require("./routes/booking.routes");
+
+const swaggerUi = require("swagger-ui-express");
+const swaggerSpec = require("./config/swagger");
+
+const globalErrorHandler = require("./middlewares/error.middleware");
 
 app.use(
   cors({
@@ -15,20 +25,17 @@ app.use(
   }),
 );
 
-// connecting voage routs to app file
-const voyageRoutes = require("./routes/voyage.routes");
-// connecting offer routs to app file
-const offerRoutes = require("./routes/offer.routes");
-//connecting booking routs to app file
-const bookingRoutes = require("./routes/booking.routes");
-const authRoutes = require("./routes/auth.routes");
-const vesselRoutes = require("./routes/vessel.routes");
-
 app.use(express.json());
+
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
 app.use("/api/voyages", voyageRoutes);
 app.use("/api/offers", offerRoutes);
 app.use("/api/bookings", bookingRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/vessels", vesselRoutes);
+
+// Global Error Handler - must be last
+app.use(globalErrorHandler);
 
 module.exports = app;

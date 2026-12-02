@@ -1,4 +1,5 @@
 const prisma = require("../config/prisma");
+const AppError = require("../utils/AppError");
 
 const getAllVessels = async (userId) => {
   const user = await prisma.user.findUnique({
@@ -11,16 +12,16 @@ const getAllVessels = async (userId) => {
   });
 
   if (!user) {
-    throw new Error("USER_NOT_FOUND");
+    throw new AppError("User not found", 404);
   }
 
-  const vessel = await prisma.vessel.findMany({
+  const vessels = await prisma.vessel.findMany({
     where: {
       companyId: user.companyId,
     },
   });
 
-  return vessel;
+  return vessels;
 };
 
 module.exports = { getAllVessels };

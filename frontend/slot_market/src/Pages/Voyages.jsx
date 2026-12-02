@@ -3,20 +3,44 @@ import DashboardHeader from "../components/DashboardHeader";
 import styles from "./voyages.module.css";
 import { useEffect, useState } from "react";
 import api from "../services/api";
-import { data } from "react-router-dom";
 
 function Voyages() {
   const [voyages, setVoyages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [vessels, setVessels] = useState([]);
+
   const [showForm, setShowForm] = useState(false);
+
+  // Create voyage form states
   const [voyageNumber, setVoyageNumber] = useState("");
   const [vesselId, setVesselId] = useState("");
   const [origin, setOrigin] = useState("");
   const [destination, setDestination] = useState("");
   const [departureDate, setDepartureDate] = useState("");
   const [eta, setEta] = useState("");
+
+  // Filter states
+  const [filterOrigin, setFilterOrigin] = useState("");
+  const [filterDestination, setFilterDestination] = useState("");
+
+  const fetchVoyages = async (filters = {}) => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await api.get("/voyages", {
+        params: filters,
+      });
+
+      setVoyages(response.data.data);
+    } catch (error) {
+      console.error("Error fetching voyages:", error);
+      setError("Failed to load voyages.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -39,6 +63,23 @@ function Voyages() {
     fetchData();
   }, []);
 
+  const handleFilter = (event) => {
+    event.preventDefault();
+
+    fetchVoyages({
+      ...(filterOrigin && { origin: filterOrigin.trim() }),
+      ...(filterDestination && {
+        destination: filterDestination.trim(),
+      }),
+    });
+  };
+
+  const handleClearFilters = () => {
+    setFilterOrigin("");
+    setFilterDestination("");
+    fetchVoyages();
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -52,10 +93,8 @@ function Voyages() {
         estimatedTimeOfArrival: eta,
       });
 
-      // Add the new voyage to the existing list
       setVoyages((prevVoyages) => [...prevVoyages, response.data.data]);
 
-      // Reset form fields
       setVoyageNumber("");
       setVesselId("");
       setOrigin("");
@@ -63,7 +102,6 @@ function Voyages() {
       setDepartureDate("");
       setEta("");
 
-      // Close the form
       setShowForm(false);
 
       alert("Voyage created successfully!");
@@ -77,17 +115,20 @@ function Voyages() {
   return (
     <div className={styles.voyages}>
       <Sidebar />
+
       <main className={styles.mainContent}>
         <DashboardHeader title={"Voyages"} />
+
         <section className={styles.container}>
           <div className={styles.tableHeader}>
             <h2>All Voyages</h2>
+
             <button onClick={() => setShowForm(!showForm)}>
               Create Voyage
             </button>
           </div>
 
-          {/* form  */}
+          {/* Create Voyage Form */}
 
           {showForm && (
             <div className={styles.formContainer}>
@@ -111,6 +152,7 @@ function Voyages() {
                     required
                   >
                     <option value="">Select a vessel</option>
+
                     {vessels.map((vessel) => (
                       <option key={vessel.id} value={vessel.id}>
                         {vessel.name}
@@ -163,6 +205,7 @@ function Voyages() {
 
                 <div className={styles.formActions}>
                   <button type="submit">Save Voyage</button>
+
                   <button type="button" onClick={() => setShowForm(false)}>
                     Cancel
                   </button>
@@ -170,6 +213,38 @@ function Voyages() {
               </form>
             </div>
           )}
+
+          {/* Voyage Filters */}
+
+          <form className={styles.filterContainer} onSubmit={handleFilter}>
+            <div className={styles.formGroup}>
+              <label>Origin</label>
+              <input
+                type="text"
+                value={filterOrigin}
+                onChange={(e) => setFilterOrigin(e.target.value)}
+                placeholder="Filter by origin"
+              />
+            </div>
+
+            <div className={styles.formGroup}>
+              <label>Destination</label>
+              <input
+                type="text"
+                value={filterDestination}
+                onChange={(e) => setFilterDestination(e.target.value)}
+                placeholder="Filter by destination"
+              />
+            </div>
+
+            <div className={styles.filterActions}>
+              <button type="submit">Filter</button>
+
+              <button type="button" onClick={handleClearFilters}>
+                Clear
+              </button>
+            </div>
+          </form>
 
           <div className={styles.tableWrapper}>
             <table>

@@ -2,9 +2,12 @@ import Sidebar from "../components/Sidebar";
 import DashboardHeader from "../components/DashboardHeader";
 import styles from "./agentDashboard.module.css";
 import { useEffect, useState } from "react";
+import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
 
 function AgentDashboard() {
+  const { user } = useAuth();
+
   const [offers, setOffers] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -19,9 +22,15 @@ function AgentDashboard() {
         ]);
 
         setOffers(offersResponse.data.data);
-        setBookings(bookingsResponse.data.data);
+
+        const myBookings = bookingsResponse.data.data.filter(
+          (booking) => booking.userId === user.id,
+        );
+
+        setBookings(myBookings);
       } catch (error) {
         console.error("Error fetching dashboard data:", error);
+
         setError(
           error.response?.data?.message || "Could not fetch dashboard data",
         );
@@ -30,8 +39,10 @@ function AgentDashboard() {
       }
     };
 
-    fetchDashboardData();
-  }, []);
+    if (user?.id) {
+      fetchDashboardData();
+    }
+  }, [user]);
 
   const totalOffers = offers.length;
 

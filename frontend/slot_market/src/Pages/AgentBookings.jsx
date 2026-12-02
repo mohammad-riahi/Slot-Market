@@ -2,9 +2,12 @@ import Sidebar from "../components/Sidebar";
 import DashboardHeader from "../components/DashboardHeader";
 import styles from "./agentBookings.module.css";
 import { useEffect, useState } from "react";
+import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
 
 function AgentBookings() {
+  const { user } = useAuth();
+
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -13,18 +16,26 @@ function AgentBookings() {
     const fetchBookings = async () => {
       try {
         const response = await api.get("/bookings");
-        setBookings(response.data.data);
-        console.log(response.data.data);
+
+        const myBookings = response.data.data.filter(
+          (booking) => booking.companyId === user.companyId,
+        );
+
+        setBookings(myBookings);
       } catch (error) {
         console.error("Error fetching bookings:", error);
+
         setError(error.response?.data?.message || "Could not fetch bookings");
       } finally {
         setLoading(false);
       }
     };
 
-    fetchBookings();
-  }, []);
+    if (user?.id) {
+      fetchBookings();
+    }
+  }, [user]);
+
   return (
     <div className={styles.bookings}>
       <Sidebar />
@@ -61,12 +72,16 @@ function AgentBookings() {
                     {bookings.map((booking) => (
                       <tr key={booking.id}>
                         <td>{booking.offer?.voyage?.voyageNumber || "N/A"}</td>
+
                         <td>{booking.offer?.voyage?.vessel?.name || "N/A"}</td>
+
                         <td>
                           {booking.offer?.voyage?.origin || "N/A"} -{" "}
                           {booking.offer?.voyage?.destination || "N/A"}
                         </td>
+
                         <td>{booking.quantity}</td>
+
                         <td>
                           <span
                             className={`${styles.status} ${

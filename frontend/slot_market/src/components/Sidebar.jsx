@@ -9,7 +9,10 @@ function Sidebar() {
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  const basePath = user?.role === "FEEDER" ? "/feeder" : "/agent";
+  const userRoles = user?.roles || [];
+
+  const isFeederPage = location.pathname.startsWith("/feeder");
+  const basePath = isFeederPage ? "/feeder" : "/agent";
 
   const logouthandler = () => {
     logout();
@@ -19,12 +22,14 @@ function Sidebar() {
   return (
     <aside className={`${styles.sidebar} ${isMenuOpen ? styles.open : ""}`}>
       <div className={styles.logo}>SlotMarket</div>
+
       <button
         className={styles.menuToggle}
         onClick={() => setIsMenuOpen(!isMenuOpen)}
       >
         ☰
       </button>
+
       <nav className={styles.navmenu}>
         <ul>
           <li
@@ -38,29 +43,49 @@ function Sidebar() {
           >
             Overview
           </li>
-          {user?.role === "FEEDER" && (
+
+          {userRoles.includes("FEEDER") && (
             <li
               className={`${styles.menuItem} ${
                 location.pathname === "/feeder/voyages" ? styles.active : ""
               }`}
               onClick={() => {
-                (navigate("/feeder/voyages"), setIsMenuOpen(false));
+                navigate("/feeder/voyages");
+                setIsMenuOpen(false);
               }}
             >
               Voyages
             </li>
           )}
-          <li
-            className={`${styles.menuItem} ${
-              location.pathname === `${basePath}/offers` ? styles.active : ""
-            }`}
-            onClick={() => {
-              navigate(`${basePath}/offers`);
-              setIsMenuOpen(false);
-            }}
-          >
-            Slot offer
-          </li>
+
+          {userRoles.includes("FEEDER") && (
+            <li
+              className={`${styles.menuItem} ${
+                location.pathname === "/feeder/offers" ? styles.active : ""
+              }`}
+              onClick={() => {
+                navigate("/feeder/offers");
+                setIsMenuOpen(false);
+              }}
+            >
+              Slot offer
+            </li>
+          )}
+
+          {userRoles.includes("LINE_AGENT") && (
+            <li
+              className={`${styles.menuItem} ${
+                location.pathname === "/agent/offers" ? styles.active : ""
+              }`}
+              onClick={() => {
+                navigate("/agent/offers");
+                setIsMenuOpen(false);
+              }}
+            >
+              Slot offer
+            </li>
+          )}
+
           <li
             className={`${styles.menuItem} ${
               location.pathname === `${basePath}/bookings` ? styles.active : ""
@@ -72,15 +97,30 @@ function Sidebar() {
           >
             Bookings
           </li>
+          {user?.isCompanyAdmin && (
+            <li
+              className={`${styles.menuItem} ${
+                location.pathname === "/company/users" ? styles.active : ""
+              }`}
+              onClick={() => {
+                navigate("/company/users");
+                setIsMenuOpen(false);
+              }}
+            >
+              Manage Users
+            </li>
+          )}
         </ul>
       </nav>
 
       <div className={styles.usersection}>
         <div className={styles.userinfo}></div>
+
         <div className={styles.username}>
           <p>{user?.name}</p>
-          <span>{user?.role}</span>
+          <span>{userRoles.join(" / ")}</span>
         </div>
+
         <div className={styles.logout}>
           <button onClick={logouthandler}>LogOut</button>
         </div>

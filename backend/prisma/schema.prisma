@@ -1,7 +1,4 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
   provider = "prisma-client-js"
@@ -24,11 +21,14 @@ enum BookingStatus {
 }
 
 model Company {
-  id      Int         @id @default(autoincrement())
-  name    String
-  type    CompanyType
-  users   User[]
-  vessels Vessel[]
+  id       Int           @id @default(autoincrement())
+  name     String
+  types    CompanyType[]
+  adminId  Int?          @unique
+  admin    User?         @relation("CompanyAdmin", fields: [adminId], references: [id])
+  users    User[]        @relation("CompanyUsers")
+  vessels  Vessel[]
+  bookings Booking[]
 }
 
 model User {
@@ -37,7 +37,8 @@ model User {
   email     String    @unique
   password  String
   companyId Int
-  company   Company   @relation(fields: [companyId], references: [id])
+  company   Company   @relation("CompanyUsers", fields: [companyId], references: [id])
+  adminOf   Company?  @relation("CompanyAdmin")
   bookings  Booking[]
 }
 
@@ -70,13 +71,15 @@ model SlotOffer {
   voyage         Voyage    @relation(fields: [voyageId], references: [id])
   bookings       Booking[]
 }
-
 model Booking {
-  id       Int           @id @default(autoincrement())
-  quantity Int
-  status   BookingStatus @default(PENDING)
-  offerId  Int
-  userId   Int
-  offer    SlotOffer     @relation(fields: [offerId], references: [id])
-  user     User          @relation(fields: [userId], references: [id])
+  id        Int           @id @default(autoincrement())
+  quantity  Int
+  status    BookingStatus @default(PENDING)
+  offerId   Int
+  userId    Int
+  companyId Int
+
+  offer     SlotOffer     @relation(fields: [offerId], references: [id])
+  user      User          @relation(fields: [userId], references: [id])
+  company   Company       @relation(fields: [companyId], references: [id])
 }

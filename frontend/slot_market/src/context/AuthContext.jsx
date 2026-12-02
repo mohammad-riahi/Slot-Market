@@ -1,14 +1,19 @@
-import { children, createContext, useContext, useState } from "react";
+import { createContext, useContext, useState } from "react";
 
-// below is the space for saving data
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
-  // below func only runs when
   const [user, setUser] = useState(() => {
     const savedUser = localStorage.getItem("user");
-    return savedUser ? JSON.parse(savedUser) : null;
-    //using JSON.parsed to change string to object so we can use the data in it
+
+    if (!savedUser) return null;
+
+    const parsedUser = JSON.parse(savedUser);
+
+    return {
+      ...parsedUser,
+      roles: parsedUser.roles || [],
+    };
   });
 
   const [token, setToken] = useState(() => {
@@ -16,10 +21,15 @@ export const AuthProvider = ({ children }) => {
   });
 
   const login = (userData, accessToken) => {
-    setUser(userData);
+    const updatedUser = {
+      ...userData,
+      roles: userData.roles || [],
+    };
+
+    setUser(updatedUser);
     setToken(accessToken);
 
-    localStorage.setItem("user", JSON.stringify(userData));
+    localStorage.setItem("user", JSON.stringify(updatedUser));
     localStorage.setItem("token", accessToken);
   };
 
@@ -38,7 +48,6 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-//making a custome hook
 export const useAuth = () => {
   return useContext(AuthContext);
 };

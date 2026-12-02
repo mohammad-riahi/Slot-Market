@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
@@ -13,8 +13,10 @@ function Login() {
   const { login } = useAuth();
 
   const submitHandler = async (event) => {
+    event.preventDefault();
+    setError("");
+
     try {
-      event.preventDefault();
       const response = await api.post("/auth/login", {
         email,
         password,
@@ -24,10 +26,10 @@ function Login() {
 
       login(user, token);
 
-      if (user.role === "FEEDER") {
-        navigate("/feeder");
-      } else if (user.role === "LINE_AGENT") {
-        navigate("/agent");
+      if (user.roles.includes("FEEDER")) {
+        navigate("/feeder", { replace: true });
+      } else if (user.roles.includes("LINE_AGENT")) {
+        navigate("/agent", { replace: true });
       }
     } catch (error) {
       setError(
@@ -40,6 +42,7 @@ function Login() {
     <div className={styles.container}>
       <form className={styles.form} onSubmit={submitHandler}>
         {error && <p className={styles.errorMessage}>{error}</p>}
+
         <input
           className={styles.emailInput}
           type="email"
@@ -55,6 +58,7 @@ function Login() {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
+
         <button className={styles.loginButton} type="submit">
           Login
         </button>
